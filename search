@@ -1,0 +1,28 @@
+struct TextSnippet<'a> {
+    inhalt: &'a str,
+}
+
+fn finde_kontext<'a>(text: &'a str, suchwort: &str) -> Option<TextSnippet<'a>> {
+    let pos = text.find(suchwort)?;
+    let start = pos.saturating_sub(5);
+    let ende_geplant = pos + suchwort.len() +5;
+    let ende = if ende_geplant > text.len() {
+        text.len()
+    } else{
+        ende_geplant
+    };
+    
+    Some(TextSnippet {
+        inhalt: &text[start..ende],
+    })
+}
+
+fn main() {
+    let langer_text = String::from("Rust ist eine sehr sichere Programmiersprache, die Speicherfehler verhindert.");
+    let wort = "Speicher";
+
+    match finde_kontext(&langer_text, wort) {
+        Some(snippet) => println!("Gefundenes Snippet: \"{}\"", snippet.inhalt),
+        None => println!("Wort nicht gefunden."),
+    }
+}
